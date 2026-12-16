@@ -6,6 +6,8 @@
 #  - TUN: --tun-name вместо --tun
 #  - воркеры: 10..100, кратно 10 (WORKERS_PER_GROUP=10, MAX_WORKERS=100)
 #  - секция ротации хешей удалена
+#  - режим VK Teams guest: --teams или --vk-auth-mode teams (без VK-токена и хешей);
+#    если режим не задан, установщик спрашивает: токен или VK Teams
 #  - ссылки: понимает зашифрованные csqtt://<blob> (AES-256-GCM, сид "csqtt-chiper-key",
 #    расшифровка через openssl CTR), plaintext csqtt://connect?... и URL подписки
 #    https://IP:46002/<uuid>/sub (тянет sub.json + страница, curl -k для self-signed).
@@ -15,7 +17,7 @@
 set -u
 
 CSQTT_REPO="redline-keen/csqtt-xkeen"
-CSQTT_TAG="2.8"   # релиз бинарей redline-keen/csqtt-xkeen идёт под тегом 2.7
+CSQTT_TAG="2.7"   # релиз бинарей redline-keen/csqtt-xkeen идёт под тегом 2.7
 CSQTT_LOCAL_BIN=""
 CSQTT_VK_TOKEN=""
 CSQTT_WORKERS=""          # пусто = спросить (Enter = 50); кратно 10, диапазон 10..100
@@ -59,6 +61,7 @@ while [ $# -gt 0 ]; do
         --captcha-mode)    CSQTT_CAPTCHA_MODE="$2"; shift 2 ;;
         --vk-hash-mode)    CSQTT_VK_HASH_MODE="$2"; shift 2 ;;
         --vk-auth-mode)    CSQTT_VK_AUTH_MODE="$2"; shift 2 ;;
+        --teams)           CSQTT_VK_AUTH_MODE="teams"; shift ;;
         --tun-iface)       CSQTT_TUN_IFACE="$2"; shift 2 ;;
         --tun-mtu)         CSQTT_TUN_MTU="$2"; shift 2 ;;
         --download-config) DOWNLOAD_CONFIG_AUTO=1; shift ;;
@@ -447,6 +450,36 @@ TEAMS_AUTH_MODE=0
 case "$CSQTT_VK_AUTH_MODE" in
     teams|vk_teams|myteam) TEAMS_AUTH_MODE=1 ;;
 esac
+
+# Если режим не задан явно и нет ни токена, ни хешей — спросить способ авторизации.
+VK_TOKEN_FILE="$CSQTT_DIR/vk_token"
+if [ "$TEAMS_AUTH_MODE" = 0 ] \
+    && [ -z "$LINK_TOKEN" ] \
+    && [ -z "$LINK_HASHES" ] \
+    && [ -z "$CSQTT_VK_TOKEN" ] \
+    && [ ! -s "$VK_TOKEN_FILE" ]; then
+    if [ -t 0 ]; then
+        printf '\nВыберите авторизацию VK:\n'
+        printf '  1) VK Calls / Auto JS — нужен VK access token\n'
+        printf '  2) VK Teams guest — без токена и хешей\n'
+        printf 'Выбор [1]: '
+        read -r _auth_choice || _auth_choice=""
+        case "$_auth_choice" in
+            2|teams|TEAMS|Teams|тимс|Тимс)
+                CSQTT_VK_AUTH_MODE="teams"
+                CSQTT_VK_HASH_MODE="manual"
+                TEAMS_AUTH_MODE=1
+                log "Выбран режим VK Teams guest"
+                ;;
+            *)
+                # оставляем выбранный/дефолтный токен-режим
+                ;;
+        esac
+    else
+        die "Нет VK-токена. Для режима без токена запустите с --vk-auth-mode teams (или --teams)"
+    fi
+fi
+
 VK_TOKEN_FILE="$CSQTT_DIR/vk_token"
 if [ "$TEAMS_AUTH_MODE" = 1 ]; then
     CSQTT_VK_HASH_MODE="manual"
