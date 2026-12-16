@@ -17,7 +17,7 @@
 set -u
 
 CSQTT_REPO="redline-keen/csqtt-xkeen"
-CSQTT_TAG="2.7"   # релиз бинарей redline-keen/csqtt-xkeen идёт под тегом 2.7
+CSQTT_TAG="2.8"   # релиз бинарей redline-keen/csqtt-xkeen идёт под тегом 2.7
 CSQTT_LOCAL_BIN=""
 CSQTT_VK_TOKEN=""
 CSQTT_WORKERS=""          # пусто = спросить (Enter = 50); кратно 10, диапазон 10..100
