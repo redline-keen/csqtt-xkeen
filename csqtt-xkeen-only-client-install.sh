@@ -7,7 +7,7 @@
 #  - воркеры: 10..100, кратно 10 (WORKERS_PER_GROUP=10, MAX_WORKERS=100)
 #  - секция ротации хешей удалена
 #  - режим VK Teams guest: --teams или --vk-auth-mode teams (без VK-токена и хешей);
-#    если режим не задан, установщик спрашивает: токен или VK Teams
+#    если режим не задан, установщик спрашивает: 1) VK Teams (по умолчанию) или 2) VK token
 #  - ссылки: понимает зашифрованные csqtt://<blob> (AES-256-GCM, сид "csqtt-chiper-key",
 #    расшифровка через openssl CTR), plaintext csqtt://connect?... и URL подписки
 #    https://IP:46002/<uuid>/sub (тянет sub.json + страница, curl -k для self-signed).
@@ -17,7 +17,7 @@
 set -u
 
 CSQTT_REPO="redline-keen/csqtt-xkeen"
-CSQTT_TAG="2.8" 
+CSQTT_TAG="2.8"
 CSQTT_LOCAL_BIN=""
 CSQTT_VK_TOKEN=""
 CSQTT_WORKERS=""          # пусто = спросить (Enter = 50); кратно 10, диапазон 10..100
@@ -460,19 +460,19 @@ if [ "$TEAMS_AUTH_MODE" = 0 ] \
     && [ ! -s "$VK_TOKEN_FILE" ]; then
     if [ -t 0 ]; then
         printf '\nВыберите авторизацию VK:\n'
-        printf '  1) VK Calls / Auto JS — нужен VK access token\n'
-        printf '  2) VK Teams guest — без токена и хешей\n'
-        printf 'Enter = [1]: '
+        printf '  1) VK Teams guest — без токена и хешей (по умолчанию)\n'
+        printf '  2) VK Calls / Auto JS — нужен VK access token\n'
+        printf 'Выбор [1]: '
         read -r _auth_choice || _auth_choice=""
         case "$_auth_choice" in
-            2|teams|TEAMS|Teams|тимс|Тимс)
+            2|token|TOKEN|Token|токен|Токен)
+                # оставляем выбранный/дефолтный токен-режим
+                ;;
+            *)
                 CSQTT_VK_AUTH_MODE="teams"
                 CSQTT_VK_HASH_MODE="manual"
                 TEAMS_AUTH_MODE=1
                 log "Выбран режим VK Teams guest"
-                ;;
-            *)
-                # оставляем выбранный/дефолтный токен-режим
                 ;;
         esac
     else
