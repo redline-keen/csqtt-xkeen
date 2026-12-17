@@ -462,7 +462,7 @@ if [ "$TEAMS_AUTH_MODE" = 0 ] \
         printf '\nВыберите авторизацию VK:\n'
         printf '  1) VK Calls / Auto JS — нужен VK access token\n'
         printf '  2) VK Teams guest — без токена и хешей\n'
-        printf 'Enter = [2]: '
+        printf 'Enter = [1]: '
         read -r _auth_choice || _auth_choice=""
         case "$_auth_choice" in
             2|teams|TEAMS|Teams|тимс|Тимс)
