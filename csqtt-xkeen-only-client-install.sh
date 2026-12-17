@@ -17,7 +17,7 @@
 set -u
 
 CSQTT_REPO="redline-keen/csqtt-xkeen"
-CSQTT_TAG="2.8"   # релиз бинарей redline-keen/csqtt-xkeen идёт под тегом 2.7
+CSQTT_TAG="2.8" 
 CSQTT_LOCAL_BIN=""
 CSQTT_VK_TOKEN=""
 CSQTT_WORKERS=""          # пусто = спросить (Enter = 50); кратно 10, диапазон 10..100
@@ -460,8 +460,8 @@ if [ "$TEAMS_AUTH_MODE" = 0 ] \
     && [ ! -s "$VK_TOKEN_FILE" ]; then
     if [ -t 0 ]; then
         printf '\nВыберите авторизацию VK:\n'
-        printf '  1) VK Calls / Auto JS — нужен VK access token\n'
-        printf '  2) VK Teams guest — без токена и хешей\n'
+        printf '  1) VK Teams guest — без токена и хешей\n'
+        printf '  2) VK Calls / Auto JS — нужен VK access token\n'
         printf 'Выбор [1]: '
         read -r _auth_choice || _auth_choice=""
         case "$_auth_choice" in
